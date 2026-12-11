@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f2eb">
+  <title>Preço da Receita</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="pricing.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Preço da Receita, início">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span>
+          <span class="brand-name">Preço da Receita</span>
+          <span class="brand-caption">Custos claros para decisões melhores</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <label class="sr-only" for="recipe-select">Selecionar receita salva</label>
+        <select id="recipe-select" class="recipe-select"></select>
+        <button id="new-recipe" class="button button-secondary" type="button">Nova receita</button>
+        <button id="delete-recipe" class="button button-delete" type="button">Excluir receita</button>
+        <button id="export-data" class="button button-quiet" type="button">Exportar</button>
+        <button id="import-data" class="button button-quiet" type="button">Importar</button>
+        <input id="import-file" class="sr-only" type="file" accept="application/json,.json">
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">PROTÓTIPO GRATUITO</p>
+          <h1>Descubra quanto custa fazer sua receita.</h1>
+          <p class="intro-copy">Informe o que você usa, o tempo de trabalho e compare opções de preço — sem confundir custo, margem e lucro.</p>
+        </div>
+        <div class="privacy-note">
+          <span class="privacy-icon" aria-hidden="true">◉</span>
+          <span><strong>Seus dados ficam no seu navegador.</strong><br>Este protótipo não envia receitas para um servidor.</span>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <div class="editor-column">
+          <section class="panel" aria-labelledby="recipe-heading">
+            <div class="section-title">
+              <span class="step-number">1</span>
+              <div>
+                <h2 id="recipe-heading">Sua receita</h2>
+                <p>Dê um nome e escolha o que será vendido.</p>
+              </div>
+            </div>
+
+            <div class="field-grid recipe-fields">
+              <div class="field field-wide">
+                <label for="recipe-name">Nome do produto</label>
+                <input id="recipe-name" type="text" maxlength="80" placeholder="Ex.: bolo de cenoura">
+              </div>
+              <div class="field">
+                <label for="current-price">Preço atual por unidade vendável (R$)</label>
+                <input id="current-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00">
+              </div>
+            </div>
+
+            <fieldset class="unit-choice">
+              <legend>Como você vende esta receita?</legend>
+              <label class="choice-card">
+                <input type="radio" name="unit-mode" value="recipe" checked>
+                <span>
+                  <strong>A receita completa é uma unidade</strong>
+                  <small>Ex.: um bolo inteiro ou um pedido completo.</small>
+                </span>
+              </label>
+              <label class="choice-card">
+                <input type="radio" name="unit-mode" value="yield">
+                <span>
+                  <strong>A receita rende várias unidades</strong>
+                  <small>O custo será dividido pela quantidade que você informa.</small>
+                </span>
+              </label>
+            </fieldset>
+
+            <div id="yield-field" class="field yield-field" hidden>
+              <label for="yield-count">Quantas unidades vendáveis esta receita rende?</label>
+              <input id="yield-count" type="number" min="1" step="1" inputmode="numeric" placeholder="Ex.: 12">
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="ingredients-heading">
+            <div class="section-title">
+              <span class="step-number">2</span>
+              <div>
+                <h2 id="ingredients-heading">Ingredientes e insumos</h2>
+                <p>Compare o preço da embalagem com a quantidade usada na receita.</p>
+              </div>
+            </div>
+            <div class="helper-callout">
+              <span aria-hidden="true">i</span>
+              <p>Use a mesma família de medida (peso, volume ou unidade). Para água, gás e outros insumos, você também pode adicionar uma linha. Marque como estimativa quando não tiver o preço real.</p>
+            </div>
+            <div id="ingredients-list" class="ingredients-list"></div>
+            <button id="add-ingredient" class="button button-add" type="button">
+              <span aria-hidden="true">＋</span> Adicionar ingrediente ou insumo
+            </button>
+          </section>
+
+          <section class="panel" aria-labelledby="direct-costs-heading">
+            <div class="section-title">
+              <span class="step-number">3</span>
+              <div>
+                <h2 id="direct-costs-heading">Trabalho e outros custos</h2>
+                <p>Informe o tempo e os custos para a receita inteira; serão divididos pelo rendimento, se houver.</p>
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="labor-minutes">Tempo ativo para a receita inteira (minutos)</label>
+                <input id="labor-minutes" data-field="laborMinutes" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex.: 60">
+                <small>Não conte esperas em que você pode fazer outro trabalho.</small>
+              </div>
+              <div class="field">
+                <label for="hourly-rate">Quanto quer receber por hora? (R$)</label>
+                <input id="hourly-rate" data-field="hourlyRate" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex.: 15,00">
+                <small>O valor da mão de obra entra no custo, não na margem.</small>
+              </div>
+              <div class="field">
+                <label for="packaging-cost">Embalagem usada na receita inteira (R$)</label>
+                <input id="packaging-cost" data-field="packagingCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Informe 0 se não houver">
+              </div>
+              <div class="field">
+                <label for="delivery-cost">Entrega paga por você para a receita inteira (R$)</label>
+                <input id="delivery-cost" data-field="deliveryCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Informe 0 se o comprador pagar">
+                <small>Se o comprador paga diretamente, informe 0.</small>
+              </div>
+              <div class="field field-wide">
+                <label for="other-costs">Outros custos diretos para a receita inteira (R$)</label>
+                <input id="other-costs" data-field="otherCosts" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Informe 0 se não houver">
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-labelledby="scenarios-heading">
+            <div class="section-title">
+              <span class="step-number">4</span>
+              <div>
+                <h2 id="scenarios-heading">Compare cenários de preço</h2>
+                <p>Os percentuais são opções para comparar, não uma recomendação automática.</p>
+              </div>
+            </div>
+            <div class="field">
+              <label for="margin-scenarios">Margens sobre o preço de venda (%)</label>
+              <input id="margin-scenarios" data-field="marginScenarios" type="text" inputmode="decimal" value="20, 30, 40, 60" aria-describedby="margin-help">
+              <small id="margin-help">Separe os percentuais por vírgula. Ex.: 20, 30, 40. Use valores entre 1 e 99.</small>
+            </div>
+          </section>
+        </div>
+
+        <aside class="results-column" aria-labelledby="results-heading" aria-live="polite">
+          <section class="results-panel">
+            <p class="eyebrow">RESUMO DA RECEITA</p>
+            <h2 id="results-heading">Seus números</h2>
+            <p id="completion-message" class="completion-message">Preencha os campos para ver o custo e os cenários.</p>
+
+            <div class="total-card">
+              <span>Custo direto por unidade vendável</span>
+              <strong id="unit-cost">—</strong>
+              <small>Inclui os itens informados, mão de obra e outros custos diretos.</small>
+            </div>
+
+            <div class="current-price-card">
+              <div>
+                <span>Preço atual</span>
+                <strong id="current-price-result">—</strong>
+              </div>
+              <div class="current-result">
+                <span id="current-result-label">Diferença após custos diretos</span>
+                <strong id="current-balance">—</strong>
+              </div>
+            </div>
+            <p id="estimate-warning" class="estimate-warning" hidden></p>
+
+            <div class="scenario-section">
+              <h3>Cenários para comparar</h3>
+              <p class="scenario-caption">Margem sobre venda e acréscimo sobre custo (markup) são diferentes.</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Margem</th>
+                      <th scope="col">Preço</th>
+                      <th scope="col">Markup</th>
+                    </tr>
+                  </thead>
+                  <tbody id="scenario-results">
+                    <tr><td colspan="3" class="empty-state">Os cenários aparecerão quando os dados estiverem completos.</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="calculation-note">
+              <strong>Importante</strong>
+              <p>Este protótipo calcula custos diretos. Despesas fixas, taxas e impostos não estão incluídos; o resultado não é lucro líquido.</p>
+            </div>
+          </section>
+          <p id="save-status" class="save-status" role="status">Os dados são salvos neste navegador.</p>
+        </aside>
+      </div>
+    </main>
+
+    <footer>
+      <p>Protótipo em teste · Não substitui orientação contábil. Confirme preços, unidades e quantidades antes de usar os resultados.</p>
+    </footer>
+  </div>
+</body>
+</html>
